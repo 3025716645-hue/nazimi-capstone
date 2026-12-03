@@ -1,0 +1,18 @@
+# Never commit live mail credentials or the live database.
+app/config.local.php
+data/
+*.sqlite3
+*.sqlite
+
+# One-time host setup scripts. They hold the SMTP authorisation code and the
+# one-time tokens, and they were deleted from the server straight after use.
+public/smtp_setup.php
+public/migrate.php
+public/setup.php
+
+# Local tooling and local evidence, not part of the project.
+deploy.py
+evidence_local/
+
+.DS_Store
+*.log
