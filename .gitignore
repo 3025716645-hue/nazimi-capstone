@@ -9,6 +9,8 @@ data/
 public/smtp_setup.php
 public/migrate.php
 public/setup.php
+public/rename_column.php
+public/add_rating.php
 
 # Local tooling and local evidence, not part of the project.
 deploy.py

@@ -17,15 +17,15 @@ final class CartModel
     public static function add(int $itemId, int $qty = 1): void
     {
         $qty = max(1, min(20, $qty));
-        $stmt = db()->prepare('SELECT id, stock_qty, is_available FROM menu_items WHERE id = :id');
+        $stmt = db()->prepare('SELECT id, quantity_remaining, is_available FROM menu_items WHERE id = :id');
         $stmt->execute([':id' => $itemId]);
         $row = $stmt->fetch();
-        if (!$row || (int) $row['is_available'] !== 1 || (int) $row['stock_qty'] < 1) {
+        if (!$row || (int) $row['is_available'] !== 1 || (int) $row['quantity_remaining'] < 1) {
             return; // sold out or unknown: nothing is added
         }
         $cart = self::items();
         $current = (int) ($cart[$itemId] ?? 0);
-        $cart[$itemId] = min(20, $current + $qty, (int) $row['stock_qty']);
+        $cart[$itemId] = min(20, $current + $qty, (int) $row['quantity_remaining']);
         $_SESSION['cart'] = $cart;
     }
 
@@ -35,7 +35,7 @@ final class CartModel
         if ($qty <= 0) {
             unset($cart[$itemId]);
         } else {
-            $stmt = db()->prepare('SELECT stock_qty FROM menu_items WHERE id = :id');
+            $stmt = db()->prepare('SELECT quantity_remaining FROM menu_items WHERE id = :id');
             $stmt->execute([':id' => $itemId]);
             $stock = (int) ($stmt->fetchColumn() ?: 0);
             $cart[$itemId] = max(1, min($qty, $stock, 20));
@@ -69,7 +69,7 @@ final class CartModel
         $ids = array_map('intval', array_keys($cart));
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $stmt = db()->prepare(
-            "SELECT id, name, price_cents, image_path, stock_qty, is_available
+            "SELECT id, name, price_cents, image_path, quantity_remaining, is_available
                FROM menu_items WHERE id IN ($placeholders)"
         );
         $stmt->execute($ids);

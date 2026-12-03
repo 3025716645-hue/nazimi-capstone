@@ -10,11 +10,11 @@
   </thead>
   <tbody>
   <?php foreach ($items as $item): ?>
-    <?php $soldOut = ((int) $item['stock_qty'] === 0); ?>
+    <?php $soldOut = ((int) $item['quantity_remaining'] === 0); ?>
     <tr class="<?= $soldOut ? 'row-soldout' : '' ?>">
       <td><?= e($item['name']) ?></td>
       <td class="muted"><?= e($item['category_name']) ?></td>
-      <td><strong><?= (int) $item['stock_qty'] ?></strong></td>
+      <td><strong><?= (int) $item['quantity_remaining'] ?></strong></td>
       <td>
         <?php if ($soldOut): ?>
           <span class="pill pill-soldout">sold out</span>
@@ -28,8 +28,8 @@
         <form class="inline-form" method="post" action="<?= e(url('staff/inventory-update')) ?>">
           <input type="hidden" name="item_id" value="<?= (int) $item['id'] ?>">
           <label class="sr-only" for="stock-<?= (int) $item['id'] ?>">Stock for <?= e($item['name']) ?></label>
-          <input id="stock-<?= (int) $item['id'] ?>" class="qty-input" type="number" name="stock_qty"
-                 min="0" max="999" value="<?= (int) $item['stock_qty'] ?>" required>
+          <input id="stock-<?= (int) $item['id'] ?>" class="qty-input" type="number" name="quantity_remaining"
+                 min="0" max="999" value="<?= (int) $item['quantity_remaining'] ?>" required>
           <button class="btn btn-small" type="submit">Save</button>
         </form>
       </td>

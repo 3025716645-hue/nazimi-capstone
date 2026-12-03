@@ -23,28 +23,28 @@ final class MenuModel
         ];
 
         $items = [
-            ['id' => 1,  'category_id' => 1, 'name' => 'Edamame', 'description' => 'Steamed soy beans with sea salt.', 'price_cents' => 600,  'image_path' => 'ramen.jpg',        'dietary' => 'Vegan',        'is_available' => 1],
-            ['id' => 2,  'category_id' => 1, 'name' => 'Pork gyoza (five pieces)', 'description' => 'Pan-fried dumplings with ponzu dipping sauce.', 'price_cents' => 1200, 'image_path' => 'gyoza.jpg', 'dietary' => '', 'is_available' => 1],
-            ['id' => 3,  'category_id' => 1, 'name' => 'Agedashi tofu', 'description' => 'Lightly fried tofu in a warm dashi broth.', 'price_cents' => 1100, 'image_path' => 'japanese-set.jpg', 'dietary' => 'Vegetarian', 'is_available' => 1],
-            ['id' => 4,  'category_id' => 2, 'name' => 'Salmon nigiri (four pieces)', 'description' => 'Hand-pressed sushi with Tasmanian salmon.', 'price_cents' => 1400, 'image_path' => 'sushi-platter.jpg', 'dietary' => 'Gluten free', 'is_available' => 1],
-            ['id' => 5,  'category_id' => 2, 'name' => 'Tuna sashimi', 'description' => 'Six slices of yellowfin tuna, wasabi and pickled ginger.', 'price_cents' => 1800, 'image_path' => 'sushi-set.jpg', 'dietary' => 'Gluten free', 'is_available' => 1],
-            ['id' => 6,  'category_id' => 2, 'name' => 'Dragon roll (eight pieces)', 'description' => 'Prawn tempura, avocado and unagi glaze.', 'price_cents' => 2200, 'image_path' => 'sushi-set.jpg', 'dietary' => '', 'is_available' => 1],
-            ['id' => 7,  'category_id' => 3, 'name' => 'Chicken karaage bento', 'description' => 'Fried chicken, rice, pickles and miso soup.', 'price_cents' => 2400, 'image_path' => 'donburi.jpg', 'dietary' => '', 'is_available' => 0],
-            ['id' => 8,  'category_id' => 3, 'name' => 'Salmon teriyaki', 'description' => 'Grilled salmon fillet with teriyaki glaze and steamed greens.', 'price_cents' => 2600, 'image_path' => 'japanese-set.jpg', 'dietary' => 'Gluten free on request', 'is_available' => 1],
-            ['id' => 9,  'category_id' => 3, 'name' => 'Vegetable tempura', 'description' => 'Seasonal vegetables in a light batter with tentsuyu sauce.', 'price_cents' => 1900, 'image_path' => 'tempura.jpg', 'dietary' => 'Vegetarian', 'is_available' => 1],
-            ['id' => 10, 'category_id' => 4, 'name' => 'Shoyu ramen', 'description' => 'Soy-based broth, chashu pork, egg and nori.', 'price_cents' => 2100, 'image_path' => 'ramen.jpg', 'dietary' => '', 'is_available' => 1],
-            ['id' => 11, 'category_id' => 4, 'name' => 'Spicy miso ramen', 'description' => 'Miso broth with chilli oil, corn and minced pork.', 'price_cents' => 2300, 'image_path' => 'noodle.jpg', 'dietary' => 'Spicy', 'is_available' => 1],
-            ['id' => 12, 'category_id' => 4, 'name' => 'Yakisoba', 'description' => 'Stir-fried egg noodles with cabbage and tonkatsu sauce.', 'price_cents' => 2000, 'image_path' => 'noodle.jpg', 'dietary' => 'Vegetarian', 'is_available' => 1],
-            ['id' => 13, 'category_id' => 5, 'name' => 'Matcha cheesecake', 'description' => 'Baked cheesecake with matcha cream.', 'price_cents' => 900, 'image_path' => 'matcha.jpg', 'dietary' => 'Vegetarian', 'is_available' => 1],
-            ['id' => 14, 'category_id' => 5, 'name' => 'Mochi ice cream (three pieces)', 'description' => 'Mango, matcha and black sesame.', 'price_cents' => 800, 'image_path' => 'matcha.jpg', 'dietary' => 'Vegetarian', 'is_available' => 1],
-            ['id' => 15, 'category_id' => 5, 'name' => 'Dorayaki', 'description' => 'Pancake sandwich filled with red bean paste.', 'price_cents' => 700, 'image_path' => 'salad.jpg', 'dietary' => 'Vegetarian', 'is_available' => 1],
+            ['id' => 1,  'category_id' => 1, 'name' => 'Edamame', 'description' => 'Steamed soy beans with sea salt.', 'price_cents' => 600,  'image_path' => 'ramen.jpg',        'dietary' => 'Vegan',        'rating' => 4.5, 'is_available' => 1],
+            ['id' => 2,  'category_id' => 1, 'name' => 'Pork gyoza (five pieces)', 'description' => 'Pan-fried dumplings with ponzu dipping sauce.', 'price_cents' => 1200, 'image_path' => 'gyoza.jpg', 'dietary' => '', 'rating' => 4.7, 'is_available' => 1],
+            ['id' => 3,  'category_id' => 1, 'name' => 'Agedashi tofu', 'description' => 'Lightly fried tofu in a warm dashi broth.', 'price_cents' => 1100, 'image_path' => 'japanese-set.jpg', 'dietary' => 'Vegetarian', 'rating' => 4.4, 'is_available' => 1],
+            ['id' => 4,  'category_id' => 2, 'name' => 'Salmon nigiri (four pieces)', 'description' => 'Hand-pressed sushi with Tasmanian salmon.', 'price_cents' => 1400, 'image_path' => 'sushi-platter.jpg', 'dietary' => 'Gluten free', 'rating' => 4.9, 'is_available' => 1],
+            ['id' => 5,  'category_id' => 2, 'name' => 'Tuna sashimi', 'description' => 'Six slices of yellowfin tuna, wasabi and pickled ginger.', 'price_cents' => 1800, 'image_path' => 'sushi-set.jpg', 'dietary' => 'Gluten free', 'rating' => 4.6, 'is_available' => 1],
+            ['id' => 6,  'category_id' => 2, 'name' => 'Dragon roll (eight pieces)', 'description' => 'Prawn tempura, avocado and unagi glaze.', 'price_cents' => 2200, 'image_path' => 'sushi-set.jpg', 'dietary' => '', 'rating' => 4.8, 'is_available' => 1],
+            ['id' => 7,  'category_id' => 3, 'name' => 'Chicken karaage bento', 'description' => 'Fried chicken, rice, pickles and miso soup.', 'price_cents' => 2400, 'image_path' => 'donburi.jpg', 'dietary' => '', 'rating' => 4.3, 'is_available' => 0],
+            ['id' => 8,  'category_id' => 3, 'name' => 'Salmon teriyaki', 'description' => 'Grilled salmon fillet with teriyaki glaze and steamed greens.', 'price_cents' => 2600, 'image_path' => 'japanese-set.jpg', 'dietary' => 'Gluten free on request', 'rating' => 4.6, 'is_available' => 1],
+            ['id' => 9,  'category_id' => 3, 'name' => 'Vegetable tempura', 'description' => 'Seasonal vegetables in a light batter with tentsuyu sauce.', 'price_cents' => 1900, 'image_path' => 'tempura.jpg', 'dietary' => 'Vegetarian', 'rating' => 4.2, 'is_available' => 1],
+            ['id' => 10, 'category_id' => 4, 'name' => 'Shoyu ramen', 'description' => 'Soy-based broth, chashu pork, egg and nori.', 'price_cents' => 2100, 'image_path' => 'ramen.jpg', 'dietary' => '', 'rating' => 4.8, 'is_available' => 1],
+            ['id' => 11, 'category_id' => 4, 'name' => 'Spicy miso ramen', 'description' => 'Miso broth with chilli oil, corn and minced pork.', 'price_cents' => 2300, 'image_path' => 'noodle.jpg', 'dietary' => 'Spicy', 'rating' => 4.7, 'is_available' => 1],
+            ['id' => 12, 'category_id' => 4, 'name' => 'Yakisoba', 'description' => 'Stir-fried egg noodles with cabbage and tonkatsu sauce.', 'price_cents' => 2000, 'image_path' => 'noodle.jpg', 'dietary' => 'Vegetarian', 'rating' => 4.1, 'is_available' => 1],
+            ['id' => 13, 'category_id' => 5, 'name' => 'Matcha cheesecake', 'description' => 'Baked cheesecake with matcha cream.', 'price_cents' => 900, 'image_path' => 'matcha.jpg', 'dietary' => 'Vegetarian', 'rating' => 4.9, 'is_available' => 1],
+            ['id' => 14, 'category_id' => 5, 'name' => 'Mochi ice cream (three pieces)', 'description' => 'Mango, matcha and black sesame.', 'price_cents' => 800, 'image_path' => 'matcha.jpg', 'dietary' => 'Vegetarian', 'rating' => 4.4, 'is_available' => 1],
+            ['id' => 15, 'category_id' => 5, 'name' => 'Dorayaki', 'description' => 'Pancake sandwich filled with red bean paste.', 'price_cents' => 700, 'image_path' => 'salad.jpg', 'dietary' => 'Vegetarian', 'rating' => 4.0, 'is_available' => 1],
         ];
 
         // stock is kept in cents-free units; the sold-out dish has 0
         $stock = [1 => 24, 2 => 18, 3 => 12, 4 => 20, 5 => 10, 6 => 14, 7 => 0, 8 => 9,
                   9 => 16, 10 => 22, 11 => 15, 12 => 17, 13 => 8, 14 => 12, 15 => 11];
         foreach ($items as &$item) {
-            $item['stock_qty'] = $stock[$item['id']] ?? 12;
+            $item['quantity_remaining'] = $stock[$item['id']] ?? 12;
         }
         unset($item);
 
@@ -65,7 +65,7 @@ final class MenuModel
         if ($slug !== null && $slug !== '') {
             $stmt = $pdo->prepare(
                 'SELECT m.id, m.category_id, m.name, m.description, m.price_cents, m.image_path,
-                        m.dietary, m.stock_qty, m.is_available
+                        m.dietary, m.quantity_remaining, m.is_available, m.rating
                    FROM menu_items m
                    JOIN categories c ON c.id = m.category_id
                   WHERE c.slug = :slug
@@ -74,7 +74,7 @@ final class MenuModel
             $stmt->execute([':slug' => $slug]);
         } else {
             $stmt = $pdo->prepare(
-                'SELECT id, category_id, name, description, price_cents, image_path, dietary, stock_qty, is_available
+                'SELECT id, category_id, name, description, price_cents, image_path, dietary, quantity_remaining, is_available, rating
                    FROM menu_items
                   ORDER BY category_id, name'
             );
@@ -88,7 +88,7 @@ final class MenuModel
     public static function inventory(): array
     {
         return db()->query(
-            'SELECT m.id, m.name, m.stock_qty, m.is_available, c.name AS category_name
+            'SELECT m.id, m.name, m.quantity_remaining, m.is_available, c.name AS category_name
                FROM menu_items m JOIN categories c ON c.id = m.category_id
               ORDER BY c.sort_order, m.name'
         )->fetchAll();
@@ -111,7 +111,7 @@ final class MenuModel
         if (!$stmt->fetch()) {
             throw new RuntimeException('Unknown dish.');
         }
-        $pdo->prepare('UPDATE menu_items SET stock_qty = :q, is_available = CASE WHEN :q2 > 0 THEN 1 ELSE 0 END WHERE id = :id')
+        $pdo->prepare('UPDATE menu_items SET quantity_remaining = :q, is_available = CASE WHEN :q2 > 0 THEN 1 ELSE 0 END WHERE id = :id')
             ->execute([':q' => $qty, ':q2' => $qty, ':id' => $itemId]);
         return $qty;
     }
@@ -119,7 +119,7 @@ final class MenuModel
     /** True only when the dish is switched on AND has stock left. */
     public static function isAvailable(array $dish): bool
     {
-        return ((int) $dish['is_available'] === 1) && ((int) ($dish['stock_qty'] ?? 0) > 0);
+        return ((int) $dish['is_available'] === 1) && ((int) ($dish['quantity_remaining'] ?? 0) > 0);
     }
 
     /** Public JSON feed used by api/menu.php and, later, the live filter. */

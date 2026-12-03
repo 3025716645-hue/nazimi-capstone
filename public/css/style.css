@@ -91,6 +91,7 @@ a:hover { text-decoration: underline; }
 .dish-diet { font-size: 12.5px; color: var(--sage); margin: 0; }
 .dish-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; }
 .dish-price { font-weight: 700; font-size: 17px; }
+.dish-rating { font-size: 12.5px; color: var(--muted); margin-left: 8px; }
 
 /* sold out */
 .is-soldout .dish-media img { filter: grayscale(1) brightness(.92); }

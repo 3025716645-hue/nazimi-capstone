@@ -1,0 +1,8 @@
+PHPMailer 6.9.1  (https://github.com/PHPMailer/PHPMailer, tag v6.9.1)
+
+Bundled unmodified so the support form can send without Composer on the
+teaching host, where exec(), curl_exec() and mail() are disabled.
+
+Licence: LGPL-2.1-or-later. Copyright (c) Marcus Bointon, Jim Jagielski,
+Andy Prevost, Brent R. Matzelle and contributors.
+Full text: https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html

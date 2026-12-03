@@ -55,7 +55,7 @@ final class SupportModel
     }
 
     /**
-     * Send one email per recipient. Returns [sent_to_customer, sent_to_manager, error].
+     * One message, two recipients. Returns [customer_ok, manager_ok, error].
      * @return array{0: bool, 1: bool, 2: ?string}
      */
     public static function notify(array $in): array
@@ -63,7 +63,7 @@ final class SupportModel
         $customer = trim((string) $in['email']);
         $manager = defined('ADMIN_EMAIL') ? ADMIN_EMAIL : '';
 
-        $bodyLines = [
+        $body = implode("\r\n", [
             'New support request from the Nazimi website',
             '',
             'Name: ' . $in['name'],
@@ -71,12 +71,15 @@ final class SupportModel
             'Subject: ' . $in['subject'],
             '',
             $in['message'],
-        ];
-        $body = implode("\r\n", $bodyLines);
+        ]);
 
-        $toCustomer = Mailer::send($customer, 'We received your message · Nazimi', $body);
-        $toManager = $manager !== '' && Mailer::send($manager, 'Support request: ' . $in['subject'], $body);
-        return [$toCustomer, $toManager, Mailer::lastError()];
+        [$ok, $ok2, $err] = Mailer::sendBoth(
+            $customer,
+            $manager,
+            'Support request: ' . $in['subject'] . ' - Nazimi',
+            $body
+        );
+        return [$ok, $ok2, $err];
     }
 }
 
@@ -95,128 +98,60 @@ final class Mailer
     }
 
     /**
-     * Minimal SMTP client. Uses implicit TLS (smtp.qq.com:465) or STARTTLS
-     * (port 587) depending on SMTP_SECURE.
+     * Send one message to two inboxes with PHPMailer: addAddress() for the
+     * customer, a second addAddress() for the manager, then one send().
+     * mail() and curl_exec are disabled on the host; PHPMailer talks SMTP over
+     * the socket itself, which is allowed.
+     *
+     * @return array{0: bool, 1: bool, 2: ?string}
      */
-    public static function send(string $to, string $subject, string $body): bool
+    public static function sendBoth(string $customer, string $manager, string $subject, string $body): array
     {
         self::$error = null;
         if (!self::configured()) {
             self::$error = 'SMTP is not configured yet (app/config.local.php missing).';
-            return false;
+            return [false, false, self::$error];
         }
 
-        $host = SMTP_HOST;
+        $lib = __DIR__ . '/../lib/PHPMailer/';
+        foreach (['Exception.php', 'PHPMailer.php', 'SMTP.php'] as $f) {
+            if (!is_file($lib . $f)) {
+                self::$error = 'PHPMailer bundle missing from app/lib/PHPMailer/.';
+                return [false, false, self::$error];
+            }
+            require_once $lib . $f;
+        }
+
         $port = defined('SMTP_PORT') ? (int) SMTP_PORT : 465;
         $secure = defined('SMTP_SECURE') ? SMTP_SECURE : 'ssl';
 
-        $prefix = $secure === 'ssl' ? 'ssl://' : '';
-        $fp = @fsockopen($prefix . $host, $port, $errno, $errstr, 15);
-        if (!$fp) {
-            self::$error = "connect failed: $errstr ($errno)";
-            return false;
-        }
-        stream_set_timeout($fp, 15);
+        $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+        try {
+            $mail->isSMTP();
+            $mail->Host = SMTP_HOST;
+            $mail->Port = $port;
+            $mail->SMTPSecure = $secure === 'ssl'
+                ? \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS
+                : \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->SMTPAuth = true;
+            $mail->Username = SMTP_USER;
+            $mail->Password = SMTP_PASS;
+            $mail->Timeout = 20;
+            $mail->CharSet = 'UTF-8';
+            $mail->setFrom(defined('SMTP_FROM') ? SMTP_FROM : SMTP_USER, 'Nazimi');
 
-        $read = static function () use ($fp): string {
-            $data = '';
-            while (($line = fgets($fp, 515)) !== false) {
-                $data .= $line;
-                if (isset($line[3]) && $line[3] === ' ') {
-                    break;
-                }
+            $mail->addAddress($customer);        // 1. the person who wrote in
+            if ($manager !== '') {
+                $mail->addAddress($manager);     // 2. the restaurant inbox
             }
-            return $data;
-        };
-        $cmd = static function (string $line, array $expect = [250, 235, 220, 221, 354, 334]) use ($fp, $read): string {
-            fwrite($fp, $line . "\r\n");
-            $res = $read();
-            return $res;
-        };
-        $ok = static function (string $res, array $codes): bool {
-            $code = (int) substr(trim($res), 0, 3);
-            return in_array($code, $codes, true);
-        };
 
-        $read(); // banner
-        $cmd('EHLO ' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
-
-        if ($secure === 'tls') {
-            $res = $cmd('STARTTLS', [220]);
-            if (!$ok($res, [220])) {
-                self::$error = 'STARTTLS refused: ' . trim($res);
-                fclose($fp);
-                return false;
-            }
-            if (!stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
-                self::$error = 'TLS handshake failed';
-                fclose($fp);
-                return false;
-            }
-            $cmd('EHLO ' . ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+            $mail->Subject = $subject;
+            $mail->Body = $body;
+            $mail->send();
+            return [true, $manager !== '', null];
+        } catch (\Throwable $e) {
+            self::$error = $mail->ErrorInfo !== '' ? $mail->ErrorInfo : $e->getMessage();
+            return [false, false, self::$error];
         }
-
-        $res = $cmd('AUTH LOGIN', [334]);
-        if (!$ok($res, [334])) {
-            self::$error = 'AUTH not offered: ' . trim($res);
-            fclose($fp);
-            return false;
-        }
-        $res = $cmd(base64_encode(SMTP_USER), [334]);
-        if (!$ok($res, [334])) {
-            self::$error = 'username rejected';
-            fclose($fp);
-            return false;
-        }
-        $res = $cmd(base64_encode(SMTP_PASS), [235]);
-        if (!$ok($res, [235])) {
-            self::$error = 'password rejected: ' . trim($res);
-            fclose($fp);
-            return false;
-        }
-
-        $from = defined('SMTP_FROM') ? SMTP_FROM : SMTP_USER;
-        if (!$ok($cmd('MAIL FROM:<' . $from . '>'), [250])) {
-            self::$error = 'MAIL FROM rejected';
-            fclose($fp);
-            return false;
-        }
-        if (!$ok($cmd('RCPT TO:<' . $to . '>'), [250, 251])) {
-            self::$error = 'RCPT TO rejected: ' . $to;
-            fclose($fp);
-            return false;
-        }
-        if (!$ok($cmd('DATA', [354]), [354])) {
-            self::$error = 'DATA rejected';
-            fclose($fp);
-            return false;
-        }
-
-        $headers = [
-            'From: Nazimi <' . $from . '>',
-            'To: <' . $to . '>',
-            'Subject: ' . self::encodeHeader($subject),
-            'Date: ' . date('r'),
-            'MIME-Version: 1.0',
-            'Content-Type: text/plain; charset=UTF-8',
-            'Content-Transfer-Encoding: 8bit',
-        ];
-        $message = implode("\r\n", $headers) . "\r\n\r\n" . str_replace("\n.", "\n..", $body) . "\r\n.";
-        $res = $cmd($message, [250]);
-        $cmd('QUIT', [221]);
-        fclose($fp);
-
-        if (!$ok($res, [250])) {
-            self::$error = 'message rejected: ' . trim($res);
-            return false;
-        }
-        return true;
-    }
-
-    private static function encodeHeader(string $value): string
-    {
-        return preg_match('/[^\x20-\x7E]/', $value)
-            ? '=?UTF-8?B?' . base64_encode($value) . '?='
-            : $value;
     }
 }

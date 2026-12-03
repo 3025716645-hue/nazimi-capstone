@@ -39,7 +39,7 @@ final class StaffController
     {
         self::guard();
         $itemId = (int) ($_POST['item_id'] ?? 0);
-        $qty = filter_var($_POST['stock_qty'] ?? '', FILTER_VALIDATE_INT);
+        $qty = filter_var($_POST['quantity_remaining'] ?? '', FILTER_VALIDATE_INT);
 
         if ($itemId < 1 || $qty === false) {
             $_SESSION['staff_error'] = 'Enter a whole number for the stock quantity.';

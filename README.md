@@ -21,9 +21,11 @@ capstone/
     models/MenuModel.php      arrayMenu() (PHP array) and dbMenu() (SQLite)
     models/UserModel.php      customer + staff password_verify
     controllers/              HomeController, MenuController, AuthController
-    views/                    layout, home, menu, login, not-found
+    views/                    layout, home, menu, login, not-found, staff/*
+    lib/PHPMailer/            PHPMailer 6.9.1 bundled (LGPL), see NOTICE.txt
   database/
     schema.sql                7 tables with CHECK constraints and indexes
+    erd.png                   entity relationship diagram (7 tables, 3 foreign keys)
     seed.php                  rebuilds the database from schema.sql + demo data
   data/capstone.sqlite3       local database (never inside public/)
 ```

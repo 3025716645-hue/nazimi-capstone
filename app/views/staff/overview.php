@@ -21,7 +21,7 @@
   </div>
   <div class="stat-card">
     <span class="stat-label">Dishes with no stock</span>
-    <span class="stat-value"><?= count(array_filter(MenuModel::inventory(), static fn ($i) => (int) $i['stock_qty'] === 0)) ?></span>
+    <span class="stat-value"><?= count(array_filter(MenuModel::inventory(), static fn ($i) => (int) $i['quantity_remaining'] === 0)) ?></span>
     <span class="stat-note">shown as sold out on the menu</span>
   </div>
 </div>

@@ -27,7 +27,8 @@ CREATE TABLE menu_items (
     price_cents   INTEGER NOT NULL CHECK (price_cents >= 0),
     image_path    TEXT NOT NULL DEFAULT '',
     dietary       TEXT NOT NULL DEFAULT '',
-    stock_qty     INTEGER NOT NULL DEFAULT 12 CHECK (stock_qty >= 0),
+    rating        REAL NOT NULL DEFAULT 0 CHECK (rating >= 0 AND rating <= 5),
+    quantity_remaining     INTEGER NOT NULL DEFAULT 12 CHECK (quantity_remaining >= 0),
     is_available  INTEGER NOT NULL DEFAULT 1 CHECK (is_available IN (0, 1)),
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

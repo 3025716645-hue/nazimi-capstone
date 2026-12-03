@@ -30,11 +30,11 @@ final class OrderModel
         $pdo->beginTransaction();
         try {
             // re-check stock inside the transaction, never trust the session
-            $check = $pdo->prepare('SELECT name, stock_qty, is_available FROM menu_items WHERE id = :id');
+            $check = $pdo->prepare('SELECT name, quantity_remaining, is_available FROM menu_items WHERE id = :id');
             foreach ($cart['lines'] as $line) {
                 $check->execute([':id' => $line['id']]);
                 $row = $check->fetch();
-                if (!$row || (int) $row['is_available'] !== 1 || (int) $row['stock_qty'] < $line['qty']) {
+                if (!$row || (int) $row['is_available'] !== 1 || (int) $row['quantity_remaining'] < $line['qty']) {
                     throw new RuntimeException('Sorry, ' . ($row['name'] ?? 'a dish') . ' is no longer available in that quantity.');
                 }
             }
@@ -68,8 +68,8 @@ final class OrderModel
                 'INSERT INTO order_items (order_id, item_id, item_name, unit_price_cents, quantity, line_total_cents)
                  VALUES (?, ?, ?, ?, ?, ?)'
             );
-            $stockStmt = $pdo->prepare('UPDATE menu_items SET stock_qty = stock_qty - :q WHERE id = :id');
-            $soldOut = $pdo->prepare('UPDATE menu_items SET is_available = 0 WHERE id = :id AND stock_qty <= 0');
+            $stockStmt = $pdo->prepare('UPDATE menu_items SET quantity_remaining = quantity_remaining - :q WHERE id = :id');
+            $soldOut = $pdo->prepare('UPDATE menu_items SET is_available = 0 WHERE id = :id AND quantity_remaining <= 0');
 
             foreach ($cart['lines'] as $line) {
                 $lineStmt->execute([$orderId, $line['id'], $line['name'], $line['price_cents'], $line['qty'], $line['line_total_cents']]);
@@ -176,7 +176,7 @@ final class OrderModel
         $pdo->beginTransaction();
         try {
             $lines = self::items($orderId);
-            $restock = $pdo->prepare('UPDATE menu_items SET stock_qty = stock_qty + :q, is_available = 1 WHERE id = :id');
+            $restock = $pdo->prepare('UPDATE menu_items SET quantity_remaining = quantity_remaining + :q, is_available = 1 WHERE id = :id');
             foreach ($lines as $line) {
                 if ($line['item_id'] !== null) {
                     $restock->execute([':q' => (int) $line['quantity'], ':id' => (int) $line['item_id']]);

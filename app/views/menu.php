@@ -40,6 +40,9 @@
           <?php endif; ?>
           <div class="dish-footer">
             <span class="dish-price"><?= e(money((int) $dish['price_cents'])) ?></span>
+            <?php if (!empty($dish['rating'])): ?>
+              <span class="dish-rating"><?= number_format((float) $dish['rating'], 1) ?> / 5</span>
+            <?php endif; ?>
             <?php if (!MenuModel::isAvailable($dish)): ?>
               <button class="btn btn-small" type="button" disabled>Unavailable</button>
             <?php else: ?>
