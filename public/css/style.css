@@ -196,6 +196,15 @@ textarea { padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px
 .timeline-step.is-current .timeline-dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(181,52,43,.18); }
 .timeline-step.is-current .timeline-label { font-weight: 700; color: var(--accent); }
 
+/* On a phone the order summary sits above the form, so the total is visible
+   before the customer starts typing. Below 700px only. */
+@media (max-width: 699px) {
+  .checkout-layout { display: flex; flex-direction: column; }
+  .checkout-layout .cart-summary { order: -1; }
+  .checkout-layout .cart-summary .summary-list { display: flex; justify-content: space-between; gap: 18px; }
+  .checkout-layout .cart-summary .summary-list > div { display: flex; gap: 8px; }
+}
+
 @media (min-width: 700px) {
   .cart-layout { grid-template-columns: 1.6fr 1fr; }
   .checkout-layout { grid-template-columns: 1.4fr 1fr; align-items: start; }
