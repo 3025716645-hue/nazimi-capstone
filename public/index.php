@@ -25,6 +25,7 @@ require __DIR__ . '/../app/models/UserModel.php';
 require __DIR__ . '/../app/models/CartModel.php';
 require __DIR__ . '/../app/models/OrderModel.php';
 require __DIR__ . '/../app/models/SupportModel.php';
+require __DIR__ . '/../app/lib/BigModel.php';
 require __DIR__ . '/../app/controllers/HomeController.php';
 require __DIR__ . '/../app/controllers/MenuController.php';
 require __DIR__ . '/../app/controllers/AuthController.php';
@@ -32,6 +33,7 @@ require __DIR__ . '/../app/controllers/CartController.php';
 require __DIR__ . '/../app/controllers/OrderController.php';
 require __DIR__ . '/../app/controllers/SupportController.php';
 require __DIR__ . '/../app/controllers/StaffController.php';
+require __DIR__ . '/../app/controllers/ChatController.php';
 
 $route = isset($_GET['route']) ? (string) $_GET['route'] : '';
 
@@ -59,6 +61,18 @@ switch ($route) {
 
     case 'logout':
         AuthController::logout();
+        break;
+
+    /* ---- assistant ---- */
+    case 'chat':
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+            ChatController::ask();
+        } else {
+            ChatController::show();
+        }
+        break;
+    case 'chat-allergen':
+        ChatController::allergen();
         break;
 
     /* ---- ordering ---- */

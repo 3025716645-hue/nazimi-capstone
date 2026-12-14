@@ -43,30 +43,43 @@ foreach ($pdo->query('SELECT id, slug FROM categories') as $row) {
     $catId[$row['slug']] = (int) $row['id'];
 }
 
-// name, category slug, description, price in cents, image, dietary, stock, available, rating
+// name, category slug, description, price in cents, image, dietary label, stock,
+// available, rating, vegetarian, vegan, gluten free, spice level, allergens
+// The last five are structured facts: the assistant may only read these, never infer them.
 $items = [
-    ['Edamame', 'starters', 'Steamed soy beans with sea salt.', 600, 'ramen.jpg', 'Vegan', 24, 1, 4.5],
-    ['Pork gyoza (five pieces)', 'starters', 'Pan-fried dumplings with ponzu dipping sauce.', 1200, 'gyoza.jpg', '', 18, 1, 4.7],
-    ['Agedashi tofu', 'starters', 'Lightly fried tofu in a warm dashi broth.', 1100, 'japanese-set.jpg', 'Vegetarian', 12, 1, 4.4],
-    ['Salmon nigiri (four pieces)', 'sushi', 'Hand-pressed sushi with Tasmanian salmon.', 1400, 'sushi-platter.jpg', 'Gluten free', 20, 1, 4.9],
-    ['Tuna sashimi', 'sushi', 'Six slices of yellowfin tuna, wasabi and pickled ginger.', 1800, 'sushi-set.jpg', 'Gluten free', 10, 1, 4.6],
-    ['Dragon roll (eight pieces)', 'sushi', 'Prawn tempura, avocado and unagi glaze.', 2200, 'sushi-set.jpg', '', 14, 1, 4.8],
-    ['Chicken karaage bento', 'mains', 'Fried chicken, rice, pickles and miso soup.', 2400, 'donburi.jpg', '', 0, 0, 4.3],
-    ['Salmon teriyaki', 'mains', 'Grilled salmon fillet with teriyaki glaze and steamed greens.', 2600, 'japanese-set.jpg', 'Gluten free on request', 9, 1, 4.6],
-    ['Vegetable tempura', 'mains', 'Seasonal vegetables in a light batter with tentsuyu sauce.', 1900, 'tempura.jpg', 'Vegetarian', 16, 1, 4.2],
-    ['Shoyu ramen', 'rice-noodles', 'Soy-based broth, chashu pork, egg and nori.', 2100, 'ramen.jpg', '', 22, 1, 4.8],
-    ['Spicy miso ramen', 'rice-noodles', 'Miso broth with chilli oil, corn and minced pork.', 2300, 'noodle.jpg', 'Spicy', 15, 1, 4.7],
-    ['Yakisoba', 'rice-noodles', 'Stir-fried egg noodles with cabbage and tonkatsu sauce.', 2000, 'noodle.jpg', 'Vegetarian', 17, 1, 4.1],
-    ['Matcha cheesecake', 'desserts', 'Baked cheesecake with matcha cream.', 900, 'matcha.jpg', 'Vegetarian', 8, 1, 4.9],
-    ['Mochi ice cream (three pieces)', 'desserts', 'Mango, matcha and black sesame.', 800, 'matcha.jpg', 'Vegetarian', 12, 1, 4.4],
-    ['Dorayaki', 'desserts', 'Pancake sandwich filled with red bean paste.', 700, 'salad.jpg', 'Vegetarian', 11, 1, 4.0],
+    ['Edamame', 'starters', 'Steamed soy beans with sea salt.', 600, 'ramen.jpg', 'Vegan', 24, 1, 4.5, 1, 1, 1, 0, 'soy'],
+    ['Pork gyoza (five pieces)', 'starters', 'Pan-fried dumplings with ponzu dipping sauce.', 1200, 'gyoza.jpg', '', 18, 1, 4.7, 0, 0, 0, 0, 'gluten, soy, sesame'],
+    ['Agedashi tofu', 'starters', 'Lightly fried tofu in a warm dashi broth.', 1100, 'japanese-set.jpg', 'Vegetarian', 12, 1, 4.4, 1, 0, 0, 0, 'soy, fish, gluten'],
+    ['Seaweed salad', 'starters', 'Wakame with sesame dressing and cucumber.', 900, 'salad.jpg', 'Vegan', 14, 1, 4.3, 1, 1, 1, 0, 'sesame, soy'],
+    ['Miso soup', 'starters', 'White miso broth with tofu and spring onion.', 500, 'ramen.jpg', 'Vegetarian', 30, 1, 4.2, 1, 0, 0, 0, 'soy, fish'],
+    ['Vegetable gyoza (five pieces)', 'starters', 'Pan-fried dumplings with cabbage and shiitake.', 1100, 'gyoza.jpg', 'Vegan', 16, 1, 4.4, 1, 1, 0, 0, 'gluten, soy'],
+    ['Salmon nigiri (four pieces)', 'sushi', 'Hand-pressed sushi with Tasmanian salmon.', 1400, 'sushi-platter.jpg', 'Gluten free', 20, 1, 4.9, 0, 0, 1, 0, 'fish, soy'],
+    ['Tuna sashimi', 'sushi', 'Six slices of yellowfin tuna, wasabi and pickled ginger.', 1800, 'sushi-set.jpg', 'Gluten free', 10, 1, 4.6, 0, 0, 1, 0, 'fish, soy'],
+    ['Dragon roll (eight pieces)', 'sushi', 'Prawn tempura, avocado and unagi glaze.', 2200, 'sushi-set.jpg', '', 14, 1, 4.8, 0, 0, 0, 0, 'shellfish, gluten, egg'],
+    ['Avocado maki (six pieces)', 'sushi', 'Avocado and cucumber rolled in nori and rice.', 900, 'sushi-set.jpg', 'Vegan', 18, 1, 4.3, 1, 1, 1, 0, 'sesame'],
+    ['Chicken karaage bento', 'mains', 'Fried chicken, rice, pickles and miso soup.', 2400, 'donburi.jpg', '', 0, 0, 4.3, 0, 0, 0, 0, 'gluten, soy, egg'],
+    ['Chicken katsu curry', 'mains', 'Crumbed chicken, Japanese curry, rice and pickles.', 1850, 'donburi.jpg', '', 12, 1, 4.6, 0, 0, 0, 1, 'gluten, egg, soy'],
+    ['Spicy tofu don', 'mains', 'Chilli tofu, rice, sesame and pickled cucumber.', 1450, 'donburi.jpg', 'Vegan, spicy', 15, 1, 4.4, 1, 1, 1, 2, 'soy, sesame'],
+    ['Salmon teriyaki', 'mains', 'Grilled salmon fillet with teriyaki glaze and steamed greens.', 2600, 'japanese-set.jpg', 'Gluten free on request', 9, 1, 4.6, 0, 0, 0, 0, 'fish, soy, gluten'],
+    ['Grilled mackerel', 'mains', 'Salt-grilled mackerel with grated daikon.', 2800, 'japanese-set.jpg', 'Gluten free', 8, 1, 4.5, 0, 0, 1, 0, 'fish'],
+    ['Vegetable tempura', 'mains', 'Seasonal vegetables in a light batter with tentsuyu sauce.', 1900, 'tempura.jpg', 'Vegetarian', 16, 1, 4.2, 1, 0, 0, 0, 'gluten, egg'],
+    ['Shoyu ramen', 'rice-noodles', 'Soy-based broth, chashu pork, egg and nori.', 2100, 'ramen.jpg', '', 22, 1, 4.8, 0, 0, 0, 0, 'gluten, soy, egg'],
+    ['Spicy miso ramen', 'rice-noodles', 'Miso broth with chilli oil, corn and minced pork.', 2300, 'noodle.jpg', 'Spicy', 15, 1, 4.7, 0, 0, 0, 2, 'gluten, soy'],
+    ['Yakisoba', 'rice-noodles', 'Stir-fried egg noodles with cabbage and tonkatsu sauce.', 2000, 'noodle.jpg', 'Vegetarian', 17, 1, 4.1, 1, 0, 0, 0, 'gluten, soy, egg'],
+    ['Matcha cheesecake', 'desserts', 'Baked cheesecake with matcha cream.', 900, 'matcha.jpg', 'Vegetarian', 8, 1, 4.9, 1, 0, 0, 0, 'dairy, egg, gluten'],
+    ['Mochi ice cream (three pieces)', 'desserts', 'Mango, matcha and black sesame.', 800, 'matcha.jpg', 'Vegetarian', 12, 1, 4.4, 1, 0, 0, 0, 'dairy'],
+    ['Dorayaki', 'desserts', 'Pancake sandwich filled with red bean paste.', 700, 'salad.jpg', 'Vegetarian', 11, 1, 4.0, 1, 0, 0, 0, 'gluten, egg, dairy'],
+    ['Green tea ice cream', 'desserts', 'Two scoops of matcha ice cream.', 700, 'matcha.jpg', 'Vegetarian', 13, 1, 4.4, 1, 0, 0, 0, 'dairy'],
 ];
 $itemStmt = $pdo->prepare(
-    'INSERT INTO menu_items (category_id, name, description, price_cents, image_path, dietary, quantity_remaining, is_available, rating)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+    'INSERT INTO menu_items (category_id, name, description, price_cents, image_path, dietary,
+                             quantity_remaining, is_available, rating,
+                             is_vegetarian, is_vegan, is_gluten_free, spice_level, allergens)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
 );
 foreach ($items as $it) {
-    $itemStmt->execute([$catId[$it[1]], $it[0], $it[2], $it[3], $it[4], $it[5], $it[6], $it[7], $it[8]]);
+    $itemStmt->execute([$catId[$it[1]], $it[0], $it[2], $it[3], $it[4], $it[5], $it[6], $it[7], $it[8],
+                        $it[9], $it[10], $it[11], $it[12], $it[13]]);
 }
 
 // customer accounts (passwords are hashed, never stored in clear)

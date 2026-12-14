@@ -65,7 +65,8 @@ final class MenuModel
         if ($slug !== null && $slug !== '') {
             $stmt = $pdo->prepare(
                 'SELECT m.id, m.category_id, m.name, m.description, m.price_cents, m.image_path,
-                        m.dietary, m.quantity_remaining, m.is_available, m.rating
+                        m.dietary, m.quantity_remaining, m.is_available, m.rating,
+                        m.is_vegetarian, m.is_vegan, m.is_gluten_free, m.spice_level, m.allergens
                    FROM menu_items m
                    JOIN categories c ON c.id = m.category_id
                   WHERE c.slug = :slug
@@ -74,7 +75,8 @@ final class MenuModel
             $stmt->execute([':slug' => $slug]);
         } else {
             $stmt = $pdo->prepare(
-                'SELECT id, category_id, name, description, price_cents, image_path, dietary, quantity_remaining, is_available, rating
+                'SELECT id, category_id, name, description, price_cents, image_path, dietary, quantity_remaining,
+                        is_available, rating, is_vegetarian, is_vegan, is_gluten_free, spice_level, allergens
                    FROM menu_items
                   ORDER BY category_id, name'
             );
@@ -134,5 +136,112 @@ final class MenuModel
                 return $row;
             }, $data['items']),
         ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    }
+
+    // ---------------------------------------------------------------- assistant
+    /**
+     * Everything the assistant is allowed to know. One row per dish, read from
+     * SQLite at request time: no menu text is ever pasted into the prompt.
+     */
+    public static function aiDishes(): array
+    {
+        return db()->query(
+            'SELECT m.name, m.description, m.price_cents, m.dietary, m.quantity_remaining,
+                    m.is_available, m.is_vegetarian, m.is_vegan, m.is_gluten_free,
+                    m.spice_level, m.allergens, c.name AS category
+               FROM menu_items m JOIN categories c ON c.id = m.category_id
+              ORDER BY c.sort_order, m.name'
+        )->fetchAll();
+    }
+
+    /** One readable line per dish for the model's context window. */
+    public static function contextLine(array $d): string
+    {
+        $facts = [];
+        if ((int) $d['is_vegan'] === 1) {
+            $facts[] = 'vegan';
+        } elseif ((int) $d['is_vegetarian'] === 1) {
+            $facts[] = 'vegetarian';
+        }
+        if ((int) $d['is_gluten_free'] === 1) {
+            $facts[] = 'gluten free';
+        }
+        $spice = (int) $d['spice_level'];
+        if ($spice > 0) {
+            $facts[] = 'spice level ' . $spice . ' of 3';
+        }
+        if (trim((string) $d['allergens']) !== '') {
+            $facts[] = 'allergens: ' . $d['allergens'];
+        }
+        $available = self::isAvailable($d) ? 'available' : 'not available today';
+        return sprintf('%s (%s) - %s - %s - %s',
+            $d['name'], $d['category'], money((int) $d['price_cents']),
+            $facts ? implode(', ', $facts) : 'no dietary flags', $available);
+    }
+
+    /** The whole context block handed to the model. */
+    public static function aiContext(): string
+    {
+        $lines = [];
+        foreach (self::aiDishes() as $d) {
+            $lines[] = '- ' . self::contextLine($d);
+        }
+        return implode("\n", $lines);
+    }
+
+    /** Distinct allergen words present in the data, for the extension. */
+    public static function allergenList(): array
+    {
+        $all = [];
+        foreach (db()->query("SELECT allergens FROM menu_items WHERE allergens <> ''") as $row) {
+            foreach (array_map('trim', explode(',', $row['allergens'])) as $a) {
+                if ($a !== '') {
+                    $all[strtolower($a)] = true;
+                }
+            }
+        }
+        $keys = array_keys($all);
+        sort($keys);
+        return $keys;
+    }
+
+    /** Dishes whose allergen column contains the given word (LIKE is fine: the list is short). */
+    public static function byAllergen(string $allergen): array
+    {
+        $stmt = db()->prepare(
+            "SELECT name, allergens, price_cents FROM menu_items
+              WHERE lower(allergens) LIKE :a ORDER BY name"
+        );
+        $stmt->execute([':a' => '%' . strtolower(trim($allergen)) . '%']);
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Cheapest pair of available dishes in one category that fits a budget.
+     * The arithmetic happens here, in integer cents, so it can be checked
+     * against the database: the model never adds anything up.
+     *
+     * @return array{0: array, 1: array, 2: int}|null  [dishA, dishB, totalCents]
+     */
+    public static function cheapestPair(string $category, int $budgetCents): ?array
+    {
+        $stmt = db()->prepare(
+            "SELECT m.name, m.price_cents, m.quantity_remaining, m.is_available
+               FROM menu_items m JOIN categories c ON c.id = m.category_id
+              WHERE c.slug = :slug
+              ORDER BY m.price_cents ASC"
+        );
+        $stmt->execute([':slug' => $category]);
+        $rows = array_values(array_filter($stmt->fetchAll(), [self::class, 'isAvailable']));
+        $n = count($rows);
+        for ($i = 0; $i < $n; $i++) {
+            for ($j = $i + 1; $j < $n; $j++) {
+                $total = (int) $rows[$i]['price_cents'] + (int) $rows[$j]['price_cents'];
+                if ($total <= $budgetCents) {
+                    return [$rows[$i], $rows[$j], $total];
+                }
+            }
+        }
+        return null;
     }
 }

@@ -17,6 +17,7 @@
       <a href="<?= e(url('')) ?>">Home</a>
       <a href="<?= e(url('menu')) ?>">Menu</a>
       <a href="<?= e(url('menu-db')) ?>">Menu (database)</a>
+      <a href="<?= e(url('chat')) ?>">Ask the menu</a>
       <?php if (!empty($_SESSION['customer'])): ?>
         <span class="nav-user">Signed in: <?= e($_SESSION['customer']['name']) ?></span>
         <a href="<?= e(url('logout')) ?>">Sign out</a>

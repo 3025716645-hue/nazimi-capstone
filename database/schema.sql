@@ -28,6 +28,12 @@ CREATE TABLE menu_items (
     image_path    TEXT NOT NULL DEFAULT '',
     dietary       TEXT NOT NULL DEFAULT '',
     rating        REAL NOT NULL DEFAULT 0 CHECK (rating >= 0 AND rating <= 5),
+    -- structured facts the assistant is allowed to read (never free text guesses)
+    is_vegetarian INTEGER NOT NULL DEFAULT 0 CHECK (is_vegetarian IN (0, 1)),
+    is_vegan      INTEGER NOT NULL DEFAULT 0 CHECK (is_vegan IN (0, 1)),
+    is_gluten_free INTEGER NOT NULL DEFAULT 0 CHECK (is_gluten_free IN (0, 1)),
+    spice_level   INTEGER NOT NULL DEFAULT 0 CHECK (spice_level BETWEEN 0 AND 3),
+    allergens     TEXT NOT NULL DEFAULT '',
     quantity_remaining     INTEGER NOT NULL DEFAULT 12 CHECK (quantity_remaining >= 0),
     is_available  INTEGER NOT NULL DEFAULT 1 CHECK (is_available IN (0, 1)),
     created_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP

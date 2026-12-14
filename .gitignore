@@ -18,3 +18,6 @@ evidence_local/
 
 .DS_Store
 *.log
+
+# one-time key writer, used once then deleted
+public/ai_setup.php
